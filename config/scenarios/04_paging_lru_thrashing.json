@@ -1,0 +1,7 @@
+{
+  "scenario": "paging_lru_thrashing",
+  "mode": "TRACE",
+  "clock": { "startTick": 0, "maxTicks": 300 },
+  "memory": { "pageSizeBytes": 4096, "physicalFrames": 3 },
+  "referenceString": [7, 0, 1, 2, 0, 3, 0, 4, 2, 3]
+}

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OS Lab Simulator</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="course.css?v=2">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">OS</div>
+      <div><strong>OS Lab</strong><span>Simulator</span></div>
+    </div>
+    <nav>
+      <button class="nav-btn active" data-view="overview">Overview</button>
+      <button class="nav-btn" data-view="cpu">CPU Scheduling</button>
+      <button class="nav-btn" data-view="memory">Memory & Paging</button>
+      <button class="nav-btn" data-view="disk">Disk Scheduling</button>
+      <button class="nav-btn" data-view="banker">Banker's Algorithm</button>
+      <button class="nav-btn" data-view="sync">Synchronization</button>
+    </nav>
+  </aside>
+
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">CSC-301 • Operating Systems Lab</p>
+        <h1 id="pageTitle">System Overview</h1>
+      </div>
+      <div class="header-actions">
+        <button id="resetBtn" class="secondary">Reset</button>
+        <button id="exportBtn" class="primary">Export JSON</button>
+      </div>
+    </header>
+
+    <section id="overview" class="view active">
+      <div class="stats-grid">
+        <article><span>CPU Scheduler</span><strong id="overviewCpu">FCFS</strong><small>Active module</small></article>
+        <article><span>Processes</span><strong id="overviewProcesses">4</strong><small>Loaded workload</small></article>
+        <article><span>Page Faults</span><strong id="overviewFaults">—</strong><small>LRU simulation</small></article>
+        <article><span>Disk Movement</span><strong id="overviewDisk">—</strong><small>Total cylinders</small></article>
+      </div>
+      <div class="grid-two">
+        <article class="panel">
+          <div class="panel-head"><div><p class="eyebrow">CPU</p><h2>Scheduling Gantt</h2></div></div>
+          <div id="overviewGantt" class="gantt"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><p class="eyebrow">System</p><h2>Active Metrics</h2></div></div>
+          <div id="overviewMetrics" class="metric-list"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="cpu" class="view">
+      <div class="grid-config">
+        <article class="panel">
+          <div class="panel-head"><div><p class="eyebrow">Configuration</p><h2>Processes</h2></div></div>
+          <div class="field-row"><label>Algorithm<select id="cpuAlgorithm"><option>FCFS</option><option>SJF</option><option>SRTF</option><option>Priority NP</option><option>Priority P</option><option>RR</option><option>MLQ</option><option>MLFQ</option></select></label><label>Quantum<input id="quantum" type="number" value="2" min="1"></label></div>
+          <label class="full-label">Process workload (PID, Arrival, Burst, Priority)
+            <textarea id="cpuProcesses" style="min-height:100px">1,0,8,2
+2,1,4,1
+3,2,9,3
+4,3,5,2</textarea>
+          </label>
+          <div class="table-wrap"><table><thead><tr><th>PID</th><th>Arrival</th><th>Burst</th><th>Priority</th></tr></thead><tbody id="processTable"></tbody></table></div>
+          <button id="runCpu" class="primary full" data-action="run-cpu">Run simulation</button>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><p class="eyebrow">Timeline</p><h2>CPU Gantt Chart</h2></div></div>
+          <div id="cpuGantt" class="gantt tall"></div>
+        </article>
+      </div>
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">Results</p><h2>Process Metrics</h2></div></div><div class="table-wrap"><table><thead><tr><th>PID</th><th>Completion</th><th>Turnaround</th><th>Waiting</th><th>Response</th></tr></thead><tbody id="cpuResults"></tbody></table></div></article>
+    </section>
+
+    <section id="memory" class="view">
+      <article class="panel">
+        <div class="panel-head"><div><p class="eyebrow">Demand Paging</p><h2>Page Replacement Reference String</h2></div></div>
+        <div class="field-row"><label>Frames<input id="frameCount" type="number" value="3" min="1" max="12"></label><label>Page algorithm<select id="pagingAlgorithm"><option>FIFO</option><option>OPT</option><option>LRU</option><option>MRU</option><option>CLOCK</option><option>Enhanced CLOCK</option><option>LFU</option><option>MFU</option><option>Random</option></select></label></div>
+        <label class="full-label">Reference string<input id="references" value="7,0,1,2,0,3,0,4,2,3,0,3,2,1,2,0,1,7,0,1"></label>
+        <button id="runPaging" class="primary">Run page replacement</button>
+        <div id="pageFaultResult" class="result-banner"></div>
+        <div id="pageTimeline" class="page-timeline"></div>
+        <h3>Page Replacement Trace</h3>
+        <div class="table-wrap"><table class="small-table"><thead><tr><th>Step</th><th>Page</th><th>Result</th><th>Frames</th><th>Victim</th></tr></thead><tbody id="pageTraceTable"></tbody></table></div>
+      </article>
+    </section>
+
+    <section id="disk" class="view">
+      <div class="grid-config">
+        <article class="panel">
+          <div class="panel-head"><div><p class="eyebrow">I/O Hardware</p><h2>Disk Requests</h2></div></div>
+          <div class="field-row"><label>Head<input id="diskHead" type="number" value="50" min="0"></label><label>Cylinders<input id="diskCylinderCount" type="number" value="200" min="2"></label></div>
+          <div class="field-row"><label>Algorithm<select id="diskAlgorithm"><option>FCFS</option><option>SSTF</option><option>SCAN</option><option>C-SCAN</option><option>LOOK</option><option>C-LOOK</option></select></label><label>Direction<select id="diskDirection"><option>UP</option><option>DOWN</option></select></label></div>
+          <label class="full-label">Request cylinders<input id="diskRequests" value="82,170,43,140,24,16,190"></label>
+          <button id="runDisk" class="primary full">Calculate seek order</button>
+        </article>
+        <article class="panel">
+          <div class="panel-head"><div><p class="eyebrow">Movement</p><h2>Seek Sequence</h2></div></div>
+          <div id="diskSequence" class="disk-sequence"></div>
+          <div id="diskMovement" class="result-banner"></div>
+          <h3>Disk Seek Trace</h3>
+          <div class="table-wrap"><table class="small-table"><thead><tr><th>Step</th><th>From</th><th>To</th><th>Seek Distance</th></tr></thead><tbody id="diskTraceTable"></tbody></table></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="banker" class="view">
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">Deadlock Avoidance</p><h2>Banker's Algorithm</h2></div></div>
+        <div class="banker-grid">
+          <label>Available<input id="bankAvailable" value="3,3,2"></label>
+          <label>Allocation (CSV rows)<textarea id="bankAllocation">0,1,0
+2,0,0
+3,0,2
+2,1,1
+0,0,2</textarea></label>
+          <label>Maximum (CSV rows)<textarea id="bankMax">7,5,3
+3,2,2
+9,0,2
+2,2,2
+4,3,3</textarea></label>
+        </div>
+        <div class="field-row"><label>Request process<select id="bankProcess"><option value="0">P0</option><option value="1">P1</option><option value="2">P2</option><option value="3">P3</option><option value="4">P4</option></select></label><label>Request<input id="bankRequest" value="1,0,2"></label></div>
+        <button id="runBanker" class="primary">Check safe request</button>
+        <div id="bankResult" class="result-banner"></div>
+      </article>
+    </section>
+
+    <section id="sync" class="view">
+      <div class="grid-three">
+        <article class="panel"><p class="eyebrow">Producer-Consumer</p><h2>Bounded Buffer</h2><div class="progress-stack" id="bufferBars"></div><button class="secondary full" id="syncBuffer">Run trace</button></article>
+        <article class="panel"><p class="eyebrow">Readers-Writers</p><h2>Shared Reader Lock</h2><div class="sync-display" id="rwDisplay">0 readers • 0 writers</div><button class="secondary full" id="syncRw">Toggle access</button></article>
+        <article class="panel"><p class="eyebrow">Dining Philosophers</p><h2>Five Philosophers</h2><div id="philosophers" class="philosophers"></div><button class="secondary full" id="syncDining">Acquire forks</button></article>
+      </div>
+    </section>
+  </main>
+  <script src="app.js?v=3"></script>
+  <script src="course.js?v=3"></script>
+  <script src="course-ui.js?v=3"></script>
+  <script src="course-extended.js?v=3"></script>
+</body>
+</html>

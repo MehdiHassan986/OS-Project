@@ -1,0 +1,6 @@
+{
+  "scenario": "disk_scan_scheduling",
+  "mode": "TRACE",
+  "disk": { "cylinderCount": 200, "initialHeadPosition": 50, "direction": "UP" },
+  "requests": [82, 170, 43, 140, 24, 16, 190]
+}

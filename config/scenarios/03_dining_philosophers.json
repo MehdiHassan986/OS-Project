@@ -1,0 +1,7 @@
+{
+  "scenario": "dining_philosophers",
+  "mode": "TRACE",
+  "clock": { "startTick": 0, "maxTicks": 200 },
+  "philosophers": 5,
+  "meals": 3
+}

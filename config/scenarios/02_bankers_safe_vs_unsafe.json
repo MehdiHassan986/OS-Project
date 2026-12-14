@@ -1,0 +1,7 @@
+{
+  "scenario": "bankers_safe_vs_unsafe_request",
+  "mode": "TRACE",
+  "clock": { "startTick": 0, "maxTicks": 100 },
+  "resources": ["A", "B", "C"],
+  "available": [3, 3, 2]
+}
